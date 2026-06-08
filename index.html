@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TMU Medicine — Student Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --navy:#1A3A6B; --navy-dark:#122952; --navy-light:#2a4f8a;
+    --gold:#F5C518; --gold-dark:#c9a10e;
+    --sky:#E8F4FB; --white:#ffffff;
+    --gray-50:#F7FAFF; --gray-100:#EEF3FA; --gray-200:#D8E3F0;
+    --gray-400:#8FA3C0; --gray-600:#4A6080; --gray-800:#1E2D42;
+    --text:#1E2D42; --text-muted:#5A728A;
+    --radius:10px; --radius-lg:14px;
+    --shadow:0 1px 3px rgba(26,58,107,0.08),0 1px 2px rgba(26,58,107,0.04);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--sky);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6;}
+
+  /* TOPBAR */
+  .topbar{background:var(--navy);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:62px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.2);}
+  .logo-wrap{display:flex;align-items:center;gap:12px;text-decoration:none;cursor:pointer;}
+  .tmu-mark{position:relative;background:var(--navy);border:2.5px solid white;padding:5px 10px;font-size:18px;font-weight:700;color:white;letter-spacing:1px;line-height:1;font-family:'DM Sans',sans-serif;}
+  .tmu-mark::after{content:'';position:absolute;top:-6px;right:-6px;width:13px;height:13px;background:var(--gold);}
+  .logo-text .main{font-size:16px;font-weight:600;color:white;display:block;}
+  .logo-text .sub{font-size:11px;color:rgba(255,255,255,0.6);display:block;}
+  .nav{display:flex;gap:2px;}
+  .nav-btn{background:transparent;border:none;color:rgba(255,255,255,0.75);font-size:13px;font-family:'DM Sans',sans-serif;padding:7px 14px;border-radius:8px;cursor:pointer;transition:all 0.15s;font-weight:500;}
+  .nav-btn:hover{background:rgba(255,255,255,0.1);color:white;}
+  .nav-btn.active{background:var(--gold);color:var(--navy);font-weight:600;}
+  .user-bar{background:rgba(255,255,255,0.08);border-radius:8px;padding:5px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;}
+  .user-bar-name{font-size:12px;color:rgba(255,255,255,0.8);}
+  .user-bar i{font-size:16px;color:rgba(255,255,255,0.6);}
+
+  /* HERO */
+  .hero{background:var(--navy);color:white;padding:2.5rem 2rem 3rem;}
+  .hero-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap;}
+  .hero h1{font-family:'DM Serif Display',serif;font-size:28px;font-weight:400;margin-bottom:8px;}
+  .hero p{font-size:14px;color:rgba(255,255,255,0.75);max-width:420px;line-height:1.65;}
+  .hero-stats{display:flex;gap:12px;flex-shrink:0;}
+  .stat-pill{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:var(--radius-lg);padding:12px 20px;text-align:center;min-width:110px;}
+  .stat-pill .n{font-size:26px;font-weight:600;color:var(--gold);display:block;font-family:'DM Serif Display',serif;}
+  .stat-pill .l{font-size:11px;color:rgba(255,255,255,0.7);margin-top:2px;}
+
+  /* ANN BAR */
+  .ann-bar{background:var(--gold);padding:9px 2rem;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--navy);}
+  .new-pill{background:var(--navy);color:var(--gold);border-radius:20px;padding:2px 9px;font-size:11px;font-weight:700;}
+
+  /* LAYOUT */
+  .page{max-width:1100px;margin:0 auto;padding:1.5rem 2rem 3rem;}
+  .grid{display:grid;grid-template-columns:1fr 300px;gap:1.5rem;}
+  .main-col,.sidebar{display:flex;flex-direction:column;gap:1.5rem;}
+  .section{display:none;} .section.active{display:block;}
+
+  /* CARD */
+  .card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow);}
+  .card-header{padding:13px 18px 11px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;background:var(--gray-50);}
+  .card-header-left{display:flex;align-items:center;gap:9px;}
+  .card-header-left i{font-size:18px;color:var(--navy);}
+  .card-title{font-size:14px;font-weight:600;color:var(--navy);}
+  .see-all-btn{font-size:12px;color:var(--navy);background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;opacity:0.65;}
+  .see-all-btn:hover{opacity:1;}
+
+  /* TAGS */
+  .tag{border-radius:20px;padding:2px 9px;font-size:11px;font-weight:600;}
+  .tag-navy{background:#E8F0FB;color:var(--navy);}
+  .tag-gold{background:#FEF8E1;color:#7A6000;}
+  .tag-teal{background:#E1F5EE;color:#0F6E56;}
+  .tag-purple{background:#EEEDFE;color:#3C3489;}
+
+  /* EVENTS */
+  .event-item{padding:12px 18px;border-bottom:1px solid var(--gray-100);display:flex;gap:14px;align-items:flex-start;}
+  .event-item:last-child{border-bottom:none;}
+  .event-date{background:var(--sky);border:1px solid var(--gray-200);color:var(--navy);border-radius:var(--radius);padding:5px 10px;text-align:center;min-width:48px;flex-shrink:0;}
+  .event-date .day{font-size:20px;font-weight:600;display:block;font-family:'DM Serif Display',serif;}
+  .event-date .mon{font-size:11px;font-weight:600;color:var(--text-muted);}
+  .event-info{flex:1;min-width:0;}
+  .event-info .name{font-size:14px;font-weight:600;margin-bottom:4px;}
+  .event-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--text-muted);}
+  .event-meta i{font-size:13px;vertical-align:-1px;margin-right:2px;}
+
+  /* FORUM */
+  .forum-item{padding:13px 18px;border-bottom:1px solid var(--gray-100);cursor:pointer;transition:background 0.1s;}
+  .forum-item:last-child{border-bottom:none;}
+  .forum-item:hover{background:var(--gray-50);}
+  .forum-q{font-size:14px;font-weight:600;margin-bottom:5px;}
+  .forum-body-preview{font-size:13px;color:var(--text-muted);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:600px;}
+  .forum-meta{font-size:12px;color:var(--text-muted);display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+  .forum-meta i{font-size:13px;vertical-align:-1px;margin-right:2px;}
+
+  /* RESOURCES */
+  .resource-item{padding:11px 18px;border-bottom:1px solid var(--gray-100);display:flex;gap:12px;align-items:center;}
+  .resource-item:last-child{border-bottom:none;}
+  .resource-icon{width:38px;height:38px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .ri-pdf{background:#FCEBEB;color:#A32D2D;}
+  .ri-link{background:#E8F0FB;color:var(--navy);}
+  .ri-video{background:#EEEDFE;color:#3C3489;}
+  .ri-book{background:#E1F5EE;color:#0F6E56;}
+  .resource-info{flex:1;min-width:0;}
+  .resource-name{font-size:13px;font-weight:600;}
+  .resource-sub{font-size:12px;color:var(--text-muted);}
+  .resource-action{color:var(--text-muted);font-size:17px;cursor:pointer;flex-shrink:0;transition:color 0.15s;}
+  .resource-action:hover{color:var(--navy);}
+
+  /* CLUBS */
+  .clubs-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+  .club-item{padding:16px 18px;border-right:1px solid var(--gray-100);border-bottom:1px solid var(--gray-100);transition:background 0.1s;cursor:pointer;}
+  .club-item:nth-child(even){border-right:none;}
+  .club-item:hover{background:var(--gray-50);}
+  .club-icon-wrap{width:38px;height:38px;background:var(--sky);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+  .club-icon-wrap i{font-size:20px;color:var(--navy);}
+  .club-name{font-size:14px;font-weight:600;margin-bottom:4px;}
+  .club-desc{font-size:12px;color:var(--text-muted);margin-bottom:10px;line-height:1.5;}
+  .club-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+  .club-members{font-size:11px;color:var(--text-muted);}
+  .join-btn{background:transparent;border:1px solid var(--navy);color:var(--navy);border-radius:20px;padding:3px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+  .join-btn:hover{background:var(--navy);color:white;}
+  .join-btn.joined{background:var(--navy);color:white;}
+  .club-link{font-size:11px;color:var(--navy);text-decoration:underline;cursor:pointer;word-break:break-all;}
+
+  /* ANNOUNCEMENTS SIDEBAR */
+  .ann-item{padding:12px 18px;border-bottom:1px solid var(--gray-100);}
+  .ann-item:last-child{border-bottom:none;}
+  .ann-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+  .ann-body{font-size:12px;color:var(--text-muted);line-height:1.5;}
+  .ann-time{font-size:11px;color:var(--gray-400);margin-top:4px;}
+
+  /* BUTTONS */
+  .post-area{padding:12px 18px;border-top:1px solid var(--gray-100);background:var(--gray-50);}
+  .btn-primary{background:var(--navy);color:white;border:none;border-radius:var(--radius);padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background 0.15s;display:inline-flex;align-items:center;gap:6px;}
+  .btn-primary:hover{background:var(--navy-light);}
+  .btn-secondary{background:white;color:var(--navy);border:1px solid var(--gray-200);border-radius:var(--radius);padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;}
+  .btn-secondary:hover{border-color:var(--navy);}
+  .btn-danger{background:none;border:none;color:#c0392b;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;padding:3px 8px;border-radius:6px;transition:background 0.1s;display:inline-flex;align-items:center;gap:4px;}
+  .btn-danger:hover{background:#FCEBEB;}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:white;border-radius:var(--radius-lg);width:540px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.25);}
+  .modal-header{padding:18px 22px 14px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;}
+  .modal-title{font-size:16px;font-weight:600;color:var(--navy);}
+  .modal-close{background:none;border:none;font-size:20px;color:var(--text-muted);cursor:pointer;line-height:1;}
+  .modal-body{padding:20px 22px;display:flex;flex-direction:column;gap:14px;}
+  .modal-footer{padding:14px 22px;border-top:1px solid var(--gray-100);display:flex;gap:10px;justify-content:flex-end;}
+  label{font-size:13px;font-weight:600;color:var(--navy);display:block;margin-bottom:5px;}
+  input[type=text],input[type=date],select,textarea{width:100%;border:1px solid var(--gray-200);border-radius:var(--radius);padding:9px 13px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text);background:white;outline:none;transition:border 0.15s;}
+  input[type=text]:focus,input[type=date]:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(26,58,107,0.1);}
+  textarea{resize:vertical;min-height:90px;line-height:1.6;}
+
+  /* PAGE HEADER */
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;}
+  .page-title{font-family:'DM Serif Display',serif;font-size:24px;color:var(--navy);}
+
+  /* THREAD VIEW */
+  .thread-back{background:none;border:none;color:var(--navy);font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px;margin-bottom:1rem;}
+  .thread-back:hover{text-decoration:underline;}
+  .thread-card{background:white;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:20px 22px;margin-bottom:1rem;box-shadow:var(--shadow);}
+  .thread-title{font-family:'DM Serif Display',serif;font-size:20px;color:var(--navy);margin-bottom:8px;}
+  .thread-meta{font-size:12px;color:var(--text-muted);margin-bottom:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+  .thread-body{font-size:14px;line-height:1.7;}
+  .reply-card{background:white;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:15px 18px;margin-bottom:10px;box-shadow:var(--shadow);}
+  .reply-author{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;}
+  .reply-body{font-size:13px;line-height:1.65;}
+  .reply-input-area{background:white;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:16px 18px;box-shadow:var(--shadow);}
+
+  /* RESOURCE TYPE SELECT */
+  .type-select{display:flex;gap:10px;flex-wrap:wrap;}
+  .type-opt{flex:1;min-width:80px;border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:10px 8px;text-align:center;cursor:pointer;transition:all 0.15s;font-size:12px;font-weight:500;color:var(--text-muted);}
+  .type-opt i{font-size:22px;display:block;margin-bottom:4px;}
+  .type-opt.selected{border-color:var(--navy);background:var(--sky);color:var(--navy);}
+  .type-opt:hover:not(.selected){border-color:var(--gray-400);}
+
+  /* EMPTY STATE */
+  .empty{padding:2rem;text-align:center;color:var(--text-muted);font-size:13px;}
+  .empty i{font-size:32px;display:block;margin-bottom:8px;opacity:0.4;}
+
+  /* CLUB DETAIL MODAL */
+  .club-detail-header{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+  .club-detail-icon{width:48px;height:48px;background:var(--sky);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .club-detail-icon i{font-size:24px;color:var(--navy);}
+
+  @media(max-width:768px){
+    .grid{grid-template-columns:1fr;}
+    .clubs-grid{grid-template-columns:1fr;}
+    .topbar{padding:0 1rem;}
+    .nav-btn span{display:none;}
+    .page{padding:1rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAME SETUP MODAL -->
+<div class="modal-overlay open" id="name-modal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header"><span class="modal-title">Welcome to TMU Medicine Portal</span></div>
+    <div class="modal-body" style="align-items:center;text-align:center;">
+      <div style="font-size:40px;">🏥</div>
+      <p style="font-size:13px;color:var(--text-muted);">Enter your name to post and participate in the community.</p>
+      <div style="width:100%;text-align:left;"><label>Your name</label><input type="text" id="username-input" placeholder="e.g. Sarah M." maxlength="40"></div>
+      <div style="width:100%;text-align:left;"><label>Year</label>
+        <select id="year-select">
+          <option value="">Select year...</option>
+          <option>1st Year</option><option>2nd Year</option><option>3rd Year</option>
+          <option>4th Year</option><option>Resident</option><option>Faculty</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-primary" onclick="setupUser()"><i class="ti ti-arrow-right"></i> Enter Portal</button></div>
+  </div>
+</div>
+
+<!-- ADD EVENT MODAL -->
+<div class="modal-overlay" id="event-modal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add an event</span><button class="modal-close" onclick="closeModal('event-modal')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div><label>Event name</label><input type="text" id="ev-name" placeholder="e.g. Study group — Cardiology"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div><label>Date</label><input type="date" id="ev-date"></div>
+        <div><label>Time</label><input type="text" id="ev-time" placeholder="e.g. 2:00 PM"></div>
+      </div>
+      <div><label>Location</label><input type="text" id="ev-loc" placeholder="e.g. Room 204 / Online"></div>
+      <div><label>Category</label>
+        <select id="ev-cat"><option>Workshop</option><option>Exam prep</option><option>Wellness</option><option>Research</option><option>Social</option><option>Club</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('event-modal')">Cancel</button>
+      <button class="btn-primary" onclick="submitEvent()"><i class="ti ti-check"></i> Post event</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORUM MODAL -->
+<div class="modal-overlay" id="forum-modal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Ask a question</span><button class="modal-close" onclick="closeModal('forum-modal')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div><label>Question title</label><input type="text" id="fo-title" placeholder="What do you want to know?"></div>
+      <div><label>Details (optional)</label><textarea id="fo-body" placeholder="Add more context..."></textarea></div>
+      <div><label>Category</label>
+        <select id="fo-cat"><option>Studying</option><option>Exams</option><option>Clerkship</option><option>Admin</option><option>Wellness</option><option>Research</option><option>General</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('forum-modal')">Cancel</button>
+      <button class="btn-primary" onclick="submitForum()"><i class="ti ti-send"></i> Post question</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESOURCE MODAL -->
+<div class="modal-overlay" id="resource-modal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Share a resource</span><button class="modal-close" onclick="closeModal('resource-modal')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div>
+        <label>Resource type</label>
+        <div class="type-select">
+          <div class="type-opt selected" data-type="pdf" onclick="selectType(this)"><i class="ti ti-file-type-pdf"></i>PDF / Doc</div>
+          <div class="type-opt" data-type="video" onclick="selectType(this)"><i class="ti ti-player-play"></i>Video</div>
+          <div class="type-opt" data-type="book" onclick="selectType(this)"><i class="ti ti-book"></i>Textbook</div>
+          <div class="type-opt" data-type="link" onclick="selectType(this)"><i class="ti ti-link"></i>Link</div>
+        </div>
+      </div>
+      <div><label>Title</label><input type="text" id="re-title" placeholder="e.g. Pathophysiology notes — Block 3"></div>
+      <div><label>Link (optional)</label><input type="text" id="re-link" placeholder="https://..."></div>
+      <div><label>Section</label>
+        <select id="re-sub"><option value="videos">Videos</option><option value="textbooks">Textbooks</option><option value="other">Other</option></select>
+      </div>
+      <div><label>Notes (optional)</label><textarea id="re-notes" placeholder="Any context for your fellow students..." style="min-height:60px;"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('resource-modal')">Cancel</button>
+      <button class="btn-primary" onclick="submitResource()"><i class="ti ti-upload"></i> Share resource</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CLUB MODAL -->
+<div class="modal-overlay" id="club-modal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Add a club</span><button class="modal-close" onclick="closeModal('club-modal')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div><label>Club name</label><input type="text" id="cl-name" placeholder="e.g. Emergency Medicine Society"></div>
+      <div><label>Description</label><textarea id="cl-desc" placeholder="What is this club about? Who should join?" style="min-height:80px;"></textarea></div>
+      <div><label>How to join / contact</label><input type="text" id="cl-join" placeholder="e.g. Email medclub@torontomu.ca or join via link below"></div>
+      <div><label>Link (optional)</label><input type="text" id="cl-link" placeholder="https://... (sign-up form, group chat, etc.)"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('club-modal')">Cancel</button>
+      <button class="btn-primary" onclick="submitClub()"><i class="ti ti-plus"></i> Create club</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLUB DETAIL MODAL -->
+<div class="modal-overlay" id="club-detail-modal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title" id="cd-modal-title">Club</span><button class="modal-close" onclick="closeModal('club-detail-modal')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body" id="cd-modal-body"></div>
+    <div class="modal-footer" id="cd-modal-footer"></div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo-wrap" onclick="showSection('home')">
+    <div class="tmu-mark">TMU</div>
+    <div class="logo-text"><span class="main">Medicine</span><span class="sub">Student Portal</span></div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showSection('home')" id="nav-home"><i class="ti ti-home"></i> <span>Home</span></button>
+    <button class="nav-btn" onclick="showSection('events')" id="nav-events"><i class="ti ti-calendar"></i> <span>Events</span></button>
+    <button class="nav-btn" onclick="showSection('forum')" id="nav-forum"><i class="ti ti-messages"></i> <span>Forum</span></button>
+    <button class="nav-btn" onclick="showSection('resources')" id="nav-resources"><i class="ti ti-books"></i> <span>Resources</span></button>
+    <button class="nav-btn" onclick="showSection('clubs')" id="nav-clubs"><i class="ti ti-users-group"></i> <span>Clubs</span></button>
+  </nav>
+  <div class="user-bar" onclick="changeUser()">
+    <i class="ti ti-user-circle"></i>
+    <span class="user-bar-name" id="user-display">Guest</span>
+    <i class="ti ti-chevron-down"></i>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Welcome, <span id="hero-name">med student</span> 👋</h1>
+      <p>Your hub for events, study resources, clubs, and peer support — everything you need at TMU Medicine.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-pill"><span class="n" id="stat-events">0</span><span class="l">Events this month</span></div>
+      <div class="stat-pill"><span class="n" id="stat-threads">0</span><span class="l">Discussions</span></div>
+      <div class="stat-pill"><span class="n" id="stat-resources">0</span><span class="l">Resources shared</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="ann-bar">
+  <i class="ti ti-speakerphone"></i>
+  <strong>Announcement:</strong>&nbsp;OSCE prep session added for June 15 — register by June 12.
+  <span class="new-pill">New</span>
+</div>
+
+<!-- HOME -->
+<div class="section active" id="section-home">
+  <div class="page">
+    <div class="grid">
+      <div class="main-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left"><i class="ti ti-calendar-event"></i><span class="card-title">Upcoming events</span></div>
+            <button class="see-all-btn" onclick="showSection('events')">See all →</button>
+          </div>
+          <div id="home-events-list"></div>
+          <div class="post-area"><button class="btn-primary" onclick="openModal('event-modal')"><i class="ti ti-plus"></i> Add an event</button></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left"><i class="ti ti-messages"></i><span class="card-title">Recent discussions</span></div>
+            <button class="see-all-btn" onclick="showSection('forum')">See all →</button>
+          </div>
+          <div id="home-forum-list"></div>
+          <div class="post-area"><button class="btn-primary" onclick="openModal('forum-modal')"><i class="ti ti-plus"></i> Ask a question</button></div>
+        </div>
+      </div>
+      <div class="sidebar">
+        <div class="card">
+          <div class="card-header"><div class="card-header-left"><i class="ti ti-speakerphone"></i><span class="card-title">Announcements</span></div></div>
+          <div class="ann-item"><div class="ann-title">OSCE prep added June 15</div><div class="ann-body">Register by June 12 — spots limited to 30 students.</div><div class="ann-time">Today</div></div>
+          <div class="ann-item"><div class="ann-title">Library hours extended</div><div class="ann-body">Sim lab and library open until midnight during exam period.</div><div class="ann-time">Yesterday</div></div>
+          <div class="ann-item"><div class="ann-title">Clerkship placements out</div><div class="ann-body">Check your student portal for 3rd year rotation assignments.</div><div class="ann-time">June 5</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EVENTS -->
+<div class="section" id="section-events">
+  <div class="page">
+    <div class="page-header">
+      <h2 class="page-title">Events</h2>
+      <button class="btn-primary" onclick="openModal('event-modal')"><i class="ti ti-plus"></i> Add an event</button>
+    </div>
+    <div class="card"><div id="all-events-list"></div></div>
+  </div>
+</div>
+
+<!-- FORUM -->
+<div class="section" id="section-forum">
+  <div class="page" id="forum-list-view">
+    <div class="page-header">
+      <h2 class="page-title">Q&A Forum</h2>
+      <button class="btn-primary" onclick="openModal('forum-modal')"><i class="ti ti-plus"></i> Ask a question</button>
+    </div>
+    <div class="card"><div id="all-forum-list"></div></div>
+  </div>
+  <div class="page" id="forum-thread-view" style="display:none;">
+    <button class="thread-back" onclick="showForumList()"><i class="ti ti-arrow-left"></i> Back to forum</button>
+    <div id="thread-content"></div>
+    <div class="reply-input-area">
+      <div style="margin-bottom:10px;font-size:14px;font-weight:600;color:var(--navy);">Add a reply</div>
+      <textarea id="reply-input" placeholder="Share your answer or thoughts..." style="margin-bottom:10px;"></textarea>
+      <button class="btn-primary" onclick="submitReply()"><i class="ti ti-send"></i> Post reply</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESOURCES -->
+<div class="section" id="section-resources">
+  <div class="page">
+    <div class="page-header">
+      <h2 class="page-title">Resources</h2>
+      <button class="btn-primary" onclick="openModal('resource-modal')"><i class="ti ti-upload"></i> Share a resource</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+      <div class="card">
+        <div class="card-header"><div class="card-header-left"><i class="ti ti-player-play"></i><span class="card-title">Videos</span></div></div>
+        <div id="res-videos-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-header-left"><i class="ti ti-book"></i><span class="card-title">Textbooks</span></div></div>
+        <div id="res-textbooks-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-header-left"><i class="ti ti-files"></i><span class="card-title">Other resources</span></div></div>
+        <div id="res-other-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLUBS -->
+<div class="section" id="section-clubs">
+  <div class="page">
+    <div class="page-header">
+      <h2 class="page-title">Student Clubs</h2>
+      <button class="btn-primary" onclick="openModal('club-modal')"><i class="ti ti-plus"></i> Add a club</button>
+    </div>
+    <div class="card"><div class="clubs-grid" id="clubs-grid"></div></div>
+  </div>
+</div>
+
+<script>
+let currentUser = { name: 'Guest', year: '' };
+let currentThread = null;
+let selectedResourceType = 'pdf';
+
+let data = {
+  events: [],
+  threads: [],
+  resources: { videos: [], textbooks: [], other: [] },
+  clubs: [],
+  joinedClubs: new Set(),
+};
+
+// ── USER ──
+function setupUser() {
+  const name = document.getElementById('username-input').value.trim();
+  const year = document.getElementById('year-select').value;
+  if (!name) { alert('Please enter your name.'); return; }
+  currentUser = { name, year };
+  document.getElementById('user-display').textContent = name;
+  document.getElementById('hero-name').textContent = name;
+  closeModal('name-modal');
+  refreshAll();
+}
+function changeUser() {
+  document.getElementById('username-input').value = currentUser.name;
+  document.getElementById('year-select').value = currentUser.year;
+  openModal('name-modal');
+}
+function userLabel() {
+  return currentUser.year ? `${currentUser.name} · ${currentUser.year}` : currentUser.name;
+}
+function isOwner(author) {
+  return author === userLabel() || author === currentUser.name;
+}
+
+// ── NAV ──
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── MODAL ──
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m && m.id !== 'name-modal') closeModal(m.id); });
+});
+
+// ── TAGS ──
+const CAT_TAG = {
+  'Workshop':'tag-teal','Exam prep':'tag-gold','Wellness':'tag-purple',
+  'Research':'tag-navy','Social':'tag-teal','Club':'tag-navy','Other':'tag-navy',
+  'Studying':'tag-gold','Exams':'tag-teal','Clerkship':'tag-purple',
+  'Admin':'tag-navy','General':'tag-navy',
+};
+function tag(cat) { return `<span class="tag ${CAT_TAG[cat]||'tag-navy'}">${cat}</span>`; }
+
+function fmtDate(d) {
+  const dt = new Date(d + 'T00:00:00');
+  return { day: dt.getDate(), mon: ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][dt.getMonth()] };
+}
+
+// ── EVENTS ──
+function renderEvent(ev) {
+  const { day, mon } = fmtDate(ev.date);
+  const mine = isOwner(ev.author);
+  return `<div class="event-item" id="ev-${ev.id}">
+    <div class="event-date"><span class="day">${day}</span><span class="mon">${mon}</span></div>
+    <div class="event-info" style="flex:1;">
+      <div class="name">${ev.name}</div>
+      <div class="event-meta">
+        <span><i class="ti ti-clock"></i>${ev.time}</span>
+        <span><i class="ti ti-map-pin"></i>${ev.loc}</span>
+        ${tag(ev.cat)}
+        <span style="color:var(--gray-400)">by ${ev.author}</span>
+        ${mine ? `<button class="btn-danger" onclick="deleteEvent(${ev.id})"><i class="ti ti-trash"></i> Delete</button>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderEvents(container, list, limit) {
+  const el = document.getElementById(container);
+  if (!el) return;
+  const sorted = [...list].sort((a,b) => a.date.localeCompare(b.date));
+  const show = limit ? sorted.slice(0, limit) : sorted;
+  el.innerHTML = show.length ? show.map(renderEvent).join('') : '<div class="empty"><i class="ti ti-calendar-off"></i>No events yet — be the first to add one!</div>';
+}
+
+function deleteEvent(id) {
+  data.events = data.events.filter(e => e.id !== id);
+  renderEvents('home-events-list', data.events, 4);
+  renderEvents('all-events-list', data.events, null);
+  updateStats();
+}
+
+function submitEvent() {
+  const name = document.getElementById('ev-name').value.trim();
+  const date = document.getElementById('ev-date').value;
+  const time = document.getElementById('ev-time').value.trim() || 'TBD';
+  const loc  = document.getElementById('ev-loc').value.trim() || 'TBD';
+  const cat  = document.getElementById('ev-cat').value;
+  if (!name || !date) { alert('Please fill in the event name and date.'); return; }
+  data.events.push({ id: Date.now(), name, date, time, loc, cat, author: userLabel() });
+  closeModal('event-modal');
+  ['ev-name','ev-time','ev-loc'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ev-date').value = '';
+  renderEvents('home-events-list', data.events, 4);
+  renderEvents('all-events-list', data.events, null);
+  updateStats();
+}
+
+// ── FORUM ──
+function renderThread(th, clickable) {
+  const mine = isOwner(th.author);
+  return `<div class="forum-item" ${clickable ? `onclick="openThread(${th.id})"` : ''} id="th-${th.id}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div class="forum-q">${th.title}</div>
+      ${mine ? `<button class="btn-danger" onclick="event.stopPropagation();deleteThread(${th.id})"><i class="ti ti-trash"></i> Delete</button>` : ''}
+    </div>
+    <div class="forum-body-preview">${th.body}</div>
+    <div class="forum-meta">
+      <span><i class="ti ti-user"></i>${th.author}</span>
+      <span><i class="ti ti-message"></i>${th.replies.length} ${th.replies.length===1?'reply':'replies'}</span>
+      <span><i class="ti ti-clock"></i>${th.time}</span>
+      ${tag(th.cat)}
+    </div>
+  </div>`;
+}
+
+function renderForum(container, list, limit) {
+  const el = document.getElementById(container);
+  if (!el) return;
+  const show = limit ? list.slice(0, limit) : list;
+  el.innerHTML = show.length ? show.map(t => renderThread(t, true)).join('') : '<div class="empty"><i class="ti ti-message-off"></i>No discussions yet — start one!</div>';
+}
+
+function deleteThread(id) {
+  if (currentThread && currentThread.id === id) showForumList();
+  data.threads = data.threads.filter(t => t.id !== id);
+  renderForum('home-forum-list', data.threads, 3);
+  renderForum('all-forum-list', data.threads, null);
+  updateStats();
+}
+
+function submitForum() {
+  const title = document.getElementById('fo-title').value.trim();
+  const body  = document.getElementById('fo-body').value.trim();
+  const cat   = document.getElementById('fo-cat').value;
+  if (!title) { alert('Please enter a question title.'); return; }
+  data.threads.unshift({ id: Date.now(), title, body: body||'', cat, author: userLabel(), time: 'Just now', replies: [] });
+  closeModal('forum-modal');
+  document.getElementById('fo-title').value = '';
+  document.getElementById('fo-body').value = '';
+  renderForum('home-forum-list', data.threads, 3);
+  renderForum('all-forum-list', data.threads, null);
+  updateStats();
+}
+
+// ── THREAD VIEW ──
+function openThread(id) {
+  currentThread = data.threads.find(t => t.id === id);
+  if (!currentThread) return;
+  document.getElementById('forum-list-view').style.display = 'none';
+  document.getElementById('forum-thread-view').style.display = 'block';
+  renderThreadView();
+}
+
+function renderThreadView() {
+  const t = currentThread;
+  const mine = isOwner(t.author);
+  let html = `<div class="thread-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+      <div class="thread-title">${t.title}</div>
+      ${mine ? `<button class="btn-danger" onclick="deleteThread(${t.id});showForumList();"><i class="ti ti-trash"></i> Delete</button>` : ''}
+    </div>
+    <div class="thread-meta">
+      <span><i class="ti ti-user" style="font-size:13px;vertical-align:-1px;margin-right:3px;"></i>${t.author}</span>
+      <span><i class="ti ti-clock" style="font-size:13px;vertical-align:-1px;margin-right:3px;"></i>${t.time}</span>
+      ${tag(t.cat)}
+    </div>
+    <div class="thread-body">${t.body || '<em style="color:var(--text-muted)">No additional details provided.</em>'}</div>
+  </div>`;
+  html += `<div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:8px;">${t.replies.length} ${t.replies.length===1?'reply':'replies'}</div>`;
+  t.replies.forEach((r, i) => {
+    const rMine = isOwner(r.author);
+    html += `<div class="reply-card">
+      <div class="reply-author">
+        <span><i class="ti ti-user" style="font-size:13px;vertical-align:-1px;margin-right:4px;"></i>${r.author} · <span style="font-weight:400;color:var(--text-muted);">${r.time}</span></span>
+        ${rMine ? `<button class="btn-danger" onclick="deleteReply(${i})"><i class="ti ti-trash"></i> Delete</button>` : ''}
+      </div>
+      <div class="reply-body">${r.body}</div>
+    </div>`;
+  });
+  document.getElementById('thread-content').innerHTML = html;
+  document.getElementById('reply-input').value = '';
+}
+
+function deleteReply(index) {
+  currentThread.replies.splice(index, 1);
+  renderThreadView();
+  renderForum('all-forum-list', data.threads, null);
+  renderForum('home-forum-list', data.threads, 3);
+}
+
+function showForumList() {
+  document.getElementById('forum-list-view').style.display = 'block';
+  document.getElementById('forum-thread-view').style.display = 'none';
+  currentThread = null;
+}
+
+function submitReply() {
+  const body = document.getElementById('reply-input').value.trim();
+  if (!body) return;
+  currentThread.replies.push({ author: userLabel(), body, time: 'Just now' });
+  renderThreadView();
+  renderForum('all-forum-list', data.threads, null);
+  renderForum('home-forum-list', data.threads, 3);
+  updateStats();
+}
+
+// ── RESOURCES ──
+const RES_ICON = { pdf:'ri-pdf', video:'ri-video', book:'ri-book', link:'ri-link' };
+const RES_TABLER = { pdf:'ti-file-type-pdf', video:'ti-player-play', book:'ti-book', link:'ti-link' };
+const RES_ACTION = { pdf:'ti-download', video:'ti-external-link', book:'ti-external-link', link:'ti-external-link' };
+
+function renderResourceItem(r, sub) {
+  const mine = isOwner(r.sharedBy);
+  const linkHtml = r.link ? `<a href="${r.link}" target="_blank" style="font-size:11px;color:var(--navy);word-break:break-all;">${r.link}</a>` : '';
+  return `<div class="resource-item" id="re-${r.id}">
+    <div class="resource-icon ${RES_ICON[r.type]||'ri-link'}"><i class="ti ${RES_TABLER[r.type]||'ti-link'}"></i></div>
+    <div class="resource-info">
+      <div class="resource-name">${r.title}</div>
+      <div class="resource-sub">${r.subLabel}${r.notes ? ' · ' + r.notes : ''}</div>
+      ${linkHtml}
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      ${r.link ? `<a href="${r.link}" target="_blank"><i class="ti ${RES_ACTION[r.type]||'ti-external-link'} resource-action"></i></a>` : ''}
+      ${mine ? `<button class="btn-danger" onclick="deleteResource('${sub}',${r.id})"><i class="ti ti-trash"></i></button>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderResources() {
+  ['videos','textbooks','other'].forEach(sub => {
+    const el = document.getElementById('res-' + sub + '-list');
+    if (!el) return;
+    const list = data.resources[sub];
+    el.innerHTML = list.length ? list.map(r => renderResourceItem(r, sub)).join('') : '<div class="empty"><i class="ti ti-files"></i>Nothing here yet — share something!</div>';
+  });
+}
+
+function deleteResource(sub, id) {
+  data.resources[sub] = data.resources[sub].filter(r => r.id !== id);
+  renderResources();
+  updateStats();
+}
+
+function selectType(el) {
+  document.querySelectorAll('.type-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedResourceType = el.dataset.type;
+  const sub = document.getElementById('re-sub');
+  if (selectedResourceType === 'video') sub.value = 'videos';
+  else if (selectedResourceType === 'book') sub.value = 'textbooks';
+  else sub.value = 'other';
+}
+
+function submitResource() {
+  const title = document.getElementById('re-title').value.trim();
+  const link  = document.getElementById('re-link').value.trim();
+  const sub   = document.getElementById('re-sub').value;
+  const notes = document.getElementById('re-notes').value.trim();
+  if (!title) { alert('Please enter a title.'); return; }
+  const typeLabel = { pdf:'PDF', video:'Video', book:'Textbook', link:'Link' }[selectedResourceType] || '';
+  data.resources[sub].push({
+    id: Date.now(), type: selectedResourceType,
+    title, link, notes,
+    sharedBy: userLabel(),
+    subLabel: `${typeLabel} · Shared by ${userLabel()}`
+  });
+  closeModal('resource-modal');
+  ['re-title','re-link','re-notes'].forEach(id => document.getElementById(id).value = '');
+  renderResources();
+  updateStats();
+}
+
+// ── CLUBS ──
+function renderClubs() {
+  const el = document.getElementById('clubs-grid');
+  if (!el) return;
+  if (!data.clubs.length) {
+    el.innerHTML = '<div class="empty" style="grid-column:1/-1;"><i class="ti ti-users-group"></i>No clubs yet — create the first one!</div>';
+    return;
+  }
+  el.innerHTML = data.clubs.map((c, i) => {
+    const joined = data.joinedClubs.has(i);
+    const mine = isOwner(c.author);
+    return `<div class="club-item" onclick="openClubDetail(${i})">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div class="club-icon-wrap"><i class="ti ti-users-group"></i></div>
+        ${mine ? `<button class="btn-danger" onclick="event.stopPropagation();deleteClub(${i})"><i class="ti ti-trash"></i></button>` : ''}
+      </div>
+      <div class="club-name">${c.name}</div>
+      <div class="club-desc">${c.desc}</div>
+      <div class="club-foot">
+        <span class="club-members"><i class="ti ti-users" style="font-size:12px;vertical-align:-1px;margin-right:2px;"></i>${joined ? 'Joined' : 'Click to view'}</span>
+        <button class="join-btn ${joined ? 'joined' : ''}" onclick="event.stopPropagation();toggleJoin(${i})">${joined ? '✓ Joined' : 'Join'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openClubDetail(i) {
+  const c = data.clubs[i];
+  const joined = data.joinedClubs.has(i);
+  const mine = isOwner(c.author);
+  document.getElementById('cd-modal-title').textContent = c.name;
+  document.getElementById('cd-modal-body').innerHTML = `
+    <div class="club-detail-header">
+      <div class="club-detail-icon"><i class="ti ti-users-group"></i></div>
+      <div><div style="font-size:16px;font-weight:600;color:var(--navy);">${c.name}</div>
+      <div style="font-size:12px;color:var(--text-muted);">Created by ${c.author}</div></div>
+    </div>
+    <div><div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px;">About this club</div>
+    <div style="font-size:13px;line-height:1.7;color:var(--text);">${c.desc}</div></div>
+    ${c.howToJoin ? `<div><div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px;">How to join</div>
+    <div style="font-size:13px;line-height:1.7;color:var(--text);">${c.howToJoin}</div></div>` : ''}
+    ${c.link ? `<div><div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:6px;">Link</div>
+    <a href="${c.link}" target="_blank" style="font-size:13px;color:var(--navy);word-break:break-all;">${c.link}</a></div>` : ''}
+  `;
+  document.getElementById('cd-modal-footer').innerHTML = `
+    <button class="btn-secondary" onclick="closeModal('club-detail-modal')">Close</button>
+    <button class="join-btn ${joined ? 'joined' : ''}" style="padding:8px 20px;font-size:13px;" onclick="toggleJoin(${i});document.getElementById('cd-modal-footer').querySelector('.join-btn').textContent = data.joinedClubs.has(${i}) ? '✓ Joined' : 'Join';document.getElementById('cd-modal-footer').querySelector('.join-btn').className = 'join-btn ' + (data.joinedClubs.has(${i}) ? 'joined' : '') + ' ' + (data.joinedClubs.has(${i}) ? '' : ''); ">${joined ? '✓ Joined' : 'Join'}</button>
+    ${mine ? `<button class="btn-danger" onclick="deleteClub(${i});closeModal('club-detail-modal');"><i class="ti ti-trash"></i> Delete club</button>` : ''}
+  `;
+  openModal('club-detail-modal');
+}
+
+function toggleJoin(i) {
+  if (data.joinedClubs.has(i)) data.joinedClubs.delete(i);
+  else data.joinedClubs.add(i);
+  renderClubs();
+}
+
+function deleteClub(i) {
+  data.clubs.splice(i, 1);
+  renderClubs();
+}
+
+function submitClub() {
+  const name = document.getElementById('cl-name').value.trim();
+  const desc = document.getElementById('cl-desc').value.trim();
+  const howToJoin = document.getElementById('cl-join').value.trim();
+  const link = document.getElementById('cl-link').value.trim();
+  if (!name) { alert('Please enter a club name.'); return; }
+  if (!desc) { alert('Please add a description.'); return; }
+  data.clubs.push({ name, desc, howToJoin, link, author: userLabel() });
+  closeModal('club-modal');
+  ['cl-name','cl-desc','cl-join','cl-link'].forEach(id => document.getElementById(id).value = '');
+  renderClubs();
+}
+
+// ── STATS ──
+function updateStats() {
+  const now = new Date();
+  const evMonth = data.events.filter(e => {
+    const d = new Date(e.date + 'T00:00:00');
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).length;
+  document.getElementById('stat-events').textContent = evMonth;
+  document.getElementById('stat-threads').textContent = data.threads.length;
+  const tot = data.resources.videos.length + data.resources.textbooks.length + data.resources.other.length;
+  document.getElementById('stat-resources').textContent = tot;
+}
+
+function refreshAll() {
+  renderEvents('home-events-list', data.events, 4);
+  renderEvents('all-events-list', data.events, null);
+  renderForum('home-forum-list', data.threads, 3);
+  renderForum('all-forum-list', data.threads, null);
+  renderResources();
+  renderClubs();
+  updateStats();
+}
+
+refreshAll();
+</script>
+</body>
+</html>
